@@ -1,542 +1,288 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Chatbot</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #f4f6f9;
-            height: 100dvh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 850px;
-            height: 92dvh;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.08);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        /* Header */
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px;
-            background: #166534;
-            color: white;
-        }
-
-        .header h2 {
-            font-size: 22px;
-        }
-
-        .header button {
-            background: white;
-            color: #166534;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        /* API Settings */
-
-        .settings {
-            display: flex;
-            gap: 10px;
-            padding: 15px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .settings input,
-        .settings select {
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 14px;
-            outline: none;
-            min-width: 0;
-        }
-
-        .settings input {
-            flex: 1;
-        }
-
-        .settings input:focus {
-            border-color: #16a34a;
-        }
-
-        /* Chat Area */
-
-        .chat-box {
-            flex: 1;
-            overflow-y: auto;
-            padding: 25px;
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            scroll-behavior: smooth;
-        }
-
-        .welcome {
-            text-align: center;
-            margin: auto;
-            color: #333;
-        }
-
-        .welcome h1 {
-            font-size: 32px;
-            margin-bottom: 12px;
-        }
-
-        .welcome p {
-            color: #777;
-            font-size: 16px;
-        }
-
-        .message {
-            padding: 14px 18px;
-            border-radius: 16px;
-            max-width: 80%;
-            font-size: 16px;
-            line-height: 1.6;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-
-        .user {
-            background: #166534;
-            color: white;
-            align-self: flex-end;
-            border-bottom-right-radius: 4px;
-        }
-
-        .bot {
-            background: #f1f5f9;
-            color: #1e293b;
-            align-self: flex-start;
-            border-bottom-left-radius: 4px;
-        }
-
-        .error {
-            background: #fee2e2;
-            color: #b91c1c;
-            align-self: flex-start;
-        }
-
-        /* Input Area */
-
-        .input-area {
-            display: flex;
-            gap: 12px;
-            padding: 20px;
-            border-top: 1px solid #eee;
-        }
-
-        .input-area textarea {
-            flex: 1;
-            min-width: 0;
-            padding: 15px;
-            border: 1px solid #ddd;
-            border-radius: 12px;
-            outline: none;
-            font-size: 16px;
-            resize: none;
-        }
-
-        .input-area textarea:focus {
-            border-color: #16a34a;
-        }
-
-        .send-btn {
-            background: #166534;
-            color: white;
-            border: none;
-            padding: 15px 25px;
-            border-radius: 12px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .send-btn:hover {
-            background: #15803d;
-        }
-
-        .send-btn:disabled {
-            background: #94a3b8;
-            cursor: not-allowed;
-        }
-
-        .footer {
-            text-align: center;
-            font-size: 12px;
-            color: #888;
-            padding-bottom: 15px;
-        }
-
-        /* Loading Animation */
-
-        .loading {
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink {
-            0%, 100% {
-                opacity: 0.4;
-            }
-
-            50% {
-                opacity: 1;
-            }
-        }
-
-        /* Mobile Responsive */
-
-        @media (max-width: 600px) {
-            .container {
-                height: 100dvh;
-                border-radius: 0;
-            }
-
-            .settings {
-                flex-direction: column;
-            }
-
-            .message {
-                max-width: 90%;
-            }
-
-            .welcome h1 {
-                font-size: 25px;
-            }
-
-            .input-area {
-                padding: 12px;
-            }
-
-            .send-btn {
-                padding: 12px 18px;
-            }
-        }
-    </style>
-</head>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AIPipe Chat</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#fff;--side:#f7f7fb;--ink:#21212e;--sub:#717182;--line:#e6e5ed;--hover:#ededf5;--accent:#7052e6;--wash:#ede9ff;--violet:#6846df;--shadow:#3528650f;color-scheme:light}
+.dark{--bg:#191922;--side:#14141d;--ink:#f4f2ff;--sub:#afadc1;--line:#363544;--hover:#2d2c3b;--accent:#7960ed;--wash:#362e58;--violet:#bfafff;--shadow:#0003;color-scheme:dark}
+body{margin:0;display:flex;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,textarea,input,select{font:inherit;color:inherit;background:none;border:none;min-width:0}
+button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:10px;font-size:14px;font-weight:500;padding:9px 12px;transition:background .18s,transform .18s}
+button:hover{background:var(--hover)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}.square{width:38px;height:38px;padding:0;flex:none;color:var(--sub)}
+aside{background:var(--side);width:254px;flex:none;padding:0 16px 17px;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.brand,header,.row{display:flex;align-items:center;gap:10px}.brand,header{height:76px;flex:none}
+.brand{padding:0 3px;font-size:20px;font-weight:650;letter-spacing:-.8px}.brand .square{margin-left:auto}.logo{width:33px;height:33px;background:linear-gradient(130deg,#9372ff,#5d3ddd);display:grid;place-items:center;border-radius:11px;color:white}.logo svg{width:23px;height:23px}
+.primary{background:var(--accent);color:white;font-weight:600;padding:12px 15px}.primary:hover{background:#5d40ce}
+aside>button{justify-content:start;padding:12px}.history{margin:31px 10px 12px;color:var(--sub);font-size:13px;font-weight:600}
+#list{overflow:auto;flex:1}.item{display:flex;align-items:center;border-radius:10px}.item button:first-child{flex:1;justify-content:start}.item span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.item.active{color:var(--violet);background:var(--wash)}
+#list p{margin:2px 10px;font-size:14px;color:var(--sub)}.bottom{border-top:1px solid var(--line);padding-top:12px}.bottom button{width:100%;justify-content:start;padding:11px}
+main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+header{padding:0 27px;gap:6px}header strong{font-size:15px;font-weight:550;margin-left:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#connect{margin-left:auto;border:1px solid var(--line);flex:none;padding:9px 14px}
+#connect svg{color:var(--violet);width:17px}
+#area{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:0 26px}
+#center,#thread{width:min(100%,760px);margin:auto;flex:none}
+#center{padding:16px 0 46px}
+#intro{text-align:center}canvas{width:200px;height:153px;display:block;margin:auto}
+h1{font-weight:550;letter-spacing:-.055em;font-size:clamp(34px,4vw,48px);line-height:1.16;margin:14px 0 32px}
+#editor{border:1px solid var(--line);border-radius:24px;box-shadow:0 6px 32px var(--shadow),0 2px 5px var(--shadow);padding:17px;background:var(--bg)}
+#editor:focus-within{border-color:#ad9af5;box-shadow:0 4px 26px #7452e614}
+textarea{display:block;width:100%;resize:none;outline:none!important;padding:4px 5px;min-height:67px;max-height:160px;font-size:17px}
+textarea::placeholder{color:var(--sub)}.bar{display:flex;align-items:center;gap:10px;margin-top:8px}
+#attach{border:1px solid var(--line);border-radius:50%;color:var(--ink)}
+#pick{position:relative;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:14px;min-width:0}
+#pick:hover{background:var(--side)}#pick svg:first-child{color:var(--violet)}#pick svg:last-of-type{width:15px}
+#model{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}#pick:focus-within{outline:2px solid var(--accent)}
+#modelName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#send{margin-left:auto;flex:none;border-radius:50%;width:43px;height:43px;padding:0}#send svg{width:21px;height:21px}
+#prompts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:24px}
+#prompts button{border:1px solid var(--line);border-radius:50px;padding:10px 16px;gap:8px}#prompts button:hover{transform:translateY(-2px)}#prompts svg{color:var(--tone);width:17px}
+footer{text-align:center;color:var(--sub);padding:12px 12px 18px;font-size:12px}
+#thread{display:none}.chat #thread{display:block;margin:0 auto auto;padding:20px 0 30px}
+.chat #intro,.chat #prompts{display:none}.chat #center{margin:0 auto;position:sticky;bottom:0;background:var(--bg);padding:10px 0 3px}
+.chat textarea{min-height:40px}
+.user{margin:18px 0 24px auto;max-width:85%;background:var(--wash);border-radius:20px 20px 5px 20px;width:fit-content;padding:12px 18px}
+.answer,.user{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.answer{padding-left:42px}.speaker{font-weight:600;margin:0 0 8px}.speaker .logo{height:30px;width:30px}
+pre{overflow:auto;background:#202030;color:#eeeefb;padding:18px;border-radius:12px;font-size:14px}
+.copy{margin:5px 0 0 32px;color:var(--sub);font-size:13px}.copy svg{width:15px}
+#notice{background:var(--wash);border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
+#fileTag{background:var(--side);margin-bottom:9px;max-width:100%;overflow-wrap:anywhere}
+dialog{color:var(--ink);background:var(--bg);width:min(430px,93vw);padding:24px;border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px #10102024}
+dialog::backdrop,#shade{background:#14112755;backdrop-filter:blur(3px)}
+h2{margin:0;font-size:22px;letter-spacing:-.6px}dialog .row{justify-content:space-between}dialog label{display:block;margin:18px 0 6px;font-size:14px;font-weight:600}
+dialog input,#search{border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;background:var(--bg)}
+dialog p{font-size:14px;color:var(--sub)}a{color:var(--violet)}dialog .primary{width:100%;margin-top:22px}
+#search{font-size:14px;margin-top:12px}#shade{display:none}
+@media(min-width:761px){body.hide aside,body:not(.hide) #open{display:none}}
+@media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:4;width:min(300px,85vw)}body:not(.drawer) aside{display:none}.drawer #shade{display:block;position:fixed;inset:0;z-index:3}header{height:62px;padding:0 12px}#connect{padding:8px 10px}#area{padding:0 15px}#center{padding-bottom:20px}#editor{padding:12px;border-radius:19px}#prompts{gap:8px;margin-top:18px}#prompts button{padding:8px 12px;font-size:13px}canvas{width:160px;height:122px}h1{font-size:clamp(26px,7vw,35px);margin:10px 0 24px}.answer{padding:0}.copy{margin-left:0}footer{font-size:12px;padding:10px}#pick{padding:6px}.chat #center{position:static}}
+</style></head>
 <body>
-
-    <div class="container">
-
-        <!-- Header -->
-
-        <div class="header">
-            <h2>AI Assistant</h2>
-
-            <button id="newChatBtn" onclick="clearChat()">
-                + New Chat
-            </button>
-        </div>
-
-        <!-- API Key and Model Selection -->
-
-        <div class="settings">
-
-            <input
-                type="password"
-                id="apiKey"
-                placeholder="Enter your AI Pipe API key"
-                autocomplete="off"
-            >
-
-            <select id="model">
-
-                <option value="openrouter/free" selected>
-                    Free AI Model
-                </option>
-            
-                <option value="openai/gpt-4.1-nano">
-                    GPT-4.1 Nano
-                </option>
-            
-                <option value="openai/gpt-4.1-mini">
-                    GPT-4.1 Mini
-                </option>
-            
-                <option value="google/gemini-2.5-flash">
-                    Gemini 2.5 Flash
-                </option>
-            
-            </select>
-
-        </div>
-
-        <!-- Chat Messages -->
-
-        <div class="chat-box" id="chatBox" aria-live="polite">
-
-            <div class="welcome" id="welcome">
-                <h1>How can I help you today?</h1>
-                <p>Ask me anything to get started.</p>
-            </div>
-
-        </div>
-
-        <!-- User Input -->
-
-        <div class="input-area">
-
-            <textarea
-                id="userInput"
-                placeholder="Type your message..."
-                rows="1"
-            ></textarea>
-
-            <button
-                class="send-btn"
-                id="sendBtn"
-                onclick="sendMessage()"
-            >
-                Send
-            </button>
-
-        </div>
-
-        <div class="footer">
-            Powered by AI Pipe · AI can make mistakes.
-        </div>
-
-    </div>
-
-    <script>
-
-        // AI Pipe API endpoint
-
-        const API_URL =
-            "https://aipipe.org/openrouter/v1/chat/completions";
-
-        // Access HTML elements
-
-        const chatBox = document.getElementById("chatBox");
-        const userInput = document.getElementById("userInput");
-        const sendBtn = document.getElementById("sendBtn");
-        const newChatBtn = document.getElementById("newChatBtn");
-        const welcome = document.getElementById("welcome");
-
-        // Store conversation history
-
-        let messages = [
-            {
-                role: "system",
-                content: "You are a helpful AI assistant. Give clear, accurate and easy-to-understand answers."
-            }
-        ];
-
-        // Display messages on screen
-
-        function addMessage(text, sender) {
-
-            const messageDiv = document.createElement("div");
-
-            messageDiv.classList.add("message", sender);
-
-            messageDiv.textContent = text;
-
-            chatBox.appendChild(messageDiv);
-
-            chatBox.scrollTop = chatBox.scrollHeight;
-
-            return messageDiv;
-        }
-
-        // Send message to AI Pipe
-
-        async function sendMessage() {
-
-            const apiKey = document
-                .getElementById("apiKey")
-                .value.trim();
-
-            const model = document
-                .getElementById("model")
-                .value;
-
-            const userMessage = userInput.value.trim();
-
-            // Input validation
-
-            if (!apiKey) {
-                alert("Please enter your AI Pipe API key.");
-                return;
-            }
-
-            if (!userMessage || sendBtn.disabled) {
-                return;
-            }
-
-            welcome.style.display = "none";
-
-            // Display user message
-
-            addMessage(userMessage, "user");
-
-            // Add message to conversation history
-
-            messages.push({
-                role: "user",
-                content: userMessage
-            });
-
-            userInput.value = "";
-
-            sendBtn.disabled = true;
-            newChatBtn.disabled = true;
-
-            // Loading indicator
-
-            const loading = addMessage("Thinking...", "bot");
-
-            loading.classList.add("loading");
-
-            try {
-
-                // API request
-
-                const response = await fetch(API_URL, {
-
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${apiKey}`
-                    },
-
-                    body: JSON.stringify({
-                        model: model,
-                        messages: messages,
-                        temperature: 0.7,
-                        max_tokens: 500
-                    })
-
-                });
-
-                const data = await response.json();
-
-                // Handle API errors
-
-                if (!response.ok || data.error) {
-
-                    throw new Error(
-                        data.error?.message ||
-                        `API request failed (${response.status})`
-                    );
-
-                }
-
-                // Extract AI response
-
-                const botReply =
-                    data.choices?.[0]?.message?.content;
-
-                if (!botReply) {
-                    throw new Error("No response received.");
-                }
-
-                // Display AI response
-
-                addMessage(botReply, "bot");
-
-                // Save AI response in conversation history
-
-                messages.push({
-                    role: "assistant",
-                    content: botReply
-                });
-
-            } catch (error) {
-
-                console.error(error);
-
-                addMessage(
-                    "Error: " + error.message,
-                    "error"
-                );
-
-                // Remove failed request from history
-
-                messages.pop();
-
-            } finally {
-
-                loading.remove();
-
-                sendBtn.disabled = false;
-                newChatBtn.disabled = false;
-
-                userInput.focus();
-
-                chatBox.scrollTop = chatBox.scrollHeight;
-            }
-        }
-
-        // Start a new conversation
-
-        function clearChat() {
-
-            messages = [
-                {
-                    role: "system",
-                    content: "You are a helpful AI assistant. Give clear, accurate and easy-to-understand answers."
-                }
-            ];
-
-            chatBox.querySelectorAll(".message").forEach(
-                message => message.remove()
-            );
-
-            welcome.style.display = "block";
-
-            userInput.value = "";
-
-            userInput.focus();
-        }
-
-        // Send message using Enter
-        // Shift + Enter creates a new line
-
-        userInput.addEventListener("keydown", function(event) {
-
-            if (
-                event.key === "Enter" &&
-                !event.shiftKey &&
-                !event.isComposing
-            ) {
-
-                event.preventDefault();
-
-                sendMessage();
-            }
-
-        });
-
-    </script>
-
-</body>
-</html>
+<div id="shade"></div>
+<aside>
+<div class="brand"><span class="logo" data-i="mark"></span>AIPipe Chat<button class="square" id="collapse" data-i="panel" aria-label="Close sidebar"></button></div>
+<button class="primary" id="fresh" data-i="plus">New chat</button>
+<button id="find" data-i="search">Search chats</button>
+<input id="search" hidden placeholder="Search this session" aria-label="Search this session">
+<div class="history">Recent chats</div><div id="list"></div>
+<div class="bottom"><button id="theme" data-i="moon">Dark mode</button><button id="settings" data-i="gear">Settings</button></div>
+</aside>
+<main>
+<header><button id="open" class="square" data-i="panel" aria-label="Open sidebar"></button><strong id="title">New chat</strong><button id="connect" data-i="key">Add API key</button></header>
+<div id="area">
+<section id="thread" aria-live="polite"></section>
+<div id="center">
+<div id="intro"><canvas id="orb" width="800" height="612" aria-hidden="true"></canvas><h1>How can I help today?</h1></div>
+<div id="notice" role="alert" hidden></div>
+<form id="editor">
+<button id="fileTag" hidden type="button"></button>
+<textarea id="input" rows="1" placeholder="Ask anything…" aria-label="Your message"></textarea>
+<div class="bar">
+<input hidden type="file" id="file" accept=".txt,.md,.csv,.json,.js,.py,.html,.css,.ts,.log">
+<button class="square" type="button" id="attach" data-i="clip" title="Attach a text or code file" aria-label="Attach a text or code file"></button>
+<label id="pick"><span id="modelIcon" data-i="layers"></span><span id="modelName"></span><span data-i="down"></span>
+<select id="model" aria-label="Choose model">
+<option value="openai/gpt-4.1-nano">GPT-4.1 Nano</option>
+<option value="openrouter/free">Free · Auto</option>
+<option value="openai/gpt-4.1-mini">GPT-4.1 Mini</option>
+<option value="openai/gpt-4.1">GPT-4.1</option>
+<option value="google/gemini-2.5-flash">Gemini 2.5 Flash</option>
+<option value="anthropic/claude-sonnet-4">Claude Sonnet 4</option>
+<option value="custom">Custom model…</option></select></label>
+<button class="primary" id="send" data-i="send" aria-label="Send message"></button>
+</div></form>
+<div id="prompts">
+<button data-i="pen" style="--tone:#9360eb" data-text="Help me write a professional email about ">Write</button>
+<button data-i="code" style="--tone:#4089ed" data-text="Help me debug this code:&#10;">Code</button>
+<button data-i="bulb" style="--tone:#ee9c22" data-text="Brainstorm five creative ideas for ">Brainstorm</button>
+<button data-i="book" style="--tone:#17aa8b" data-text="Explain this in simple terms with an example: ">Learn</button>
+<button data-i="doc" style="--tone:#e16989" data-text="Summarize the key points of this text:&#10;">Summarize</button>
+</div></div></div>
+<footer>AI can make mistakes. Check important information.</footer>
+</main>
+<dialog id="dialog"><form id="config">
+<div class="row"><h2>Chat settings</h2><button type="button" class="square" id="close" data-i="x" aria-label="Close"></button></div>
+<label for="token">AI Pipe API key</label><div class="row"><input type="password" id="token" autocomplete="off" placeholder="Paste your token" spellcheck="false"><button type="button" id="show">Show</button></div>
+<p><a href="https://aipipe.org/login" target="_blank" rel="noreferrer">Get an AI Pipe token</a></p>
+<label for="custom">OpenRouter model ID</label><input id="custom" required spellcheck="false">
+<p>Your key and chats stay in this tab until you reload or close it. Sending a message shares this conversation and any attached text with AI Pipe for processing.</p>
+<button class="primary">Save settings</button></form></dialog>
+<script>
+function format(el,str){const parts=str.split(/(```[\s\S]*?```)/g);for(const part of parts){if(part.startsWith('```')&&part.endsWith('```')){let c=part.slice(3,-3);if(c.includes('\n')) c=c.slice(c.indexOf('\n')+1);const p=document.createElement('pre'),code=document.createElement('code');code.textContent=c;p.append(code);el.append(p)}else{const bits=part.split(/(\*\*[^*]+\*\*|`[^`\n]+`)/g);for(const bit of bits){if(bit.startsWith('**')&&bit.endsWith('**')){const b=document.createElement('strong');b.textContent=bit.slice(2,-2);el.append(b)}else if(bit.startsWith('`')&&bit.endsWith('`')){const c=document.createElement('code');c.textContent=bit.slice(1,-1);el.append(c)}else el.append(document.createTextNode(bit))}}}}
+const $=id=>document.getElementById(id);
+const icons={
+ mark:'M12 2 Q12 12 22 12 Q12 12 12 22 Q12 12 2 12 Q12 12 12 2Z M19 2v5m-2.5-2.5h5',
+ panel:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M9 3v18',
+ plus:'M12 4v16M4 12h16', search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+ moon:'M21 13a9 9 0 1 1-10-10A8 8 0 0 0 21 13Z',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1',
+ gear:'M10 2h4l.6 2.4 2.1 1.2 2.4-.6 2 3.5-1.7 1.9v3.2l1.7 1.9-2 3.5-2.4-.6-2.1 1.2L14 22h-4l-.6-2.4-2.1-1.2-2.4.6-2-3.5 1.7-1.9v-3.2L2.9 8.5l2-3.5 2.4.6 2.1-1.2ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ key:'M14 13a6 6 0 1 0-3-3L2 19v3h5v-3h3v-2zM17 7h.1',
+ clip:'M21 11 12 20a6 6 0 0 1-8-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8',
+ layers:'m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',
+ down:'m6 9 6 6 6-6',send:'m21 3-7 18-4-7-7-4zM10 14 21 3',
+ pen:'m4 16 13-13a3 3 0 0 1 4 4L8 20l-6 2zM14 6l4 4',
+ code:'m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
+ bulb:'M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 22h4',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ doc:'M5 2h10l5 5v15H5zM14 2v6h6M9 12h7m-7 4h5',
+ x:'m6 6 12 12M6 18 18 6',chat:'M4 17a9 8 0 1 1 4 2l-6 2Z',
+ copy:'M8 8h12v13H8zM4 16V3h12',stop:'M5 5h14v14H5z'
+};
+const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[name]+'"/></svg>';
+document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)));
+$('pick').querySelectorAll('span[data-i]').forEach(s=>s.style.display='flex');
+
+// Draw translucent ribbons in the welcome illustration.
+function draw(){
+ const ctx=$('orb').getContext('2d');
+ ctx.setTransform(4,0,0,4,400,306);
+ ctx.clearRect(-100,-77,200,154);
+ const glow=ctx.createRadialGradient(0,0,10,0,0,76);
+ glow.addColorStop(0,'#b198ff72');glow.addColorStop(.65,'#b7a2ff38');glow.addColorStop(1,'#b7a2ff00');
+ ctx.fillStyle=glow;ctx.fillRect(-100,-77,200,154);
+ for(let i=0;i<380;i++){
+  let t=i/379, a=t*Math.PI*2;
+  ctx.save();ctx.rotate(-.8+t*2.1);
+  const g=ctx.createLinearGradient(-57,-20,48,45);
+  g.addColorStop(0,'#91d6ff');g.addColorStop(.25,'#596aff');g.addColorStop(.52,'#6b36e5');g.addColorStop(.79,'#c191ff');g.addColorStop(1,'#ffb7ed');
+  ctx.globalAlpha=.29;ctx.strokeStyle=g;ctx.lineWidth=.64;
+  ctx.beginPath();ctx.moveTo(-54,5);
+  ctx.bezierCurveTo(-51,-72+27*Math.sin(a),48,-68,55,-7);
+  ctx.bezierCurveTo(62,47-42*Math.sin(a),-53,83-44*Math.cos(a),-54,5);
+  ctx.stroke();ctx.restore();
+ }
+ for(const [x,y,r] of [[68,-40,8],[-71,19,5],[78,-17,3],[-54,-50,3]]){
+  ctx.fillStyle='#a48bfa';ctx.beginPath();ctx.moveTo(x,y-r);
+  for(const [dx,dy] of [[r,0],[0,r],[-r,0],[0,-r]])ctx.quadraticCurveTo(x,y,x+dx,y+dy);
+  ctx.fill();
+ }
+}
+draw();
+
+const input=$('input'),model=$('model'),dialog=$('dialog'),thread=$('thread');
+let key='',selected=model.value,active=null,chats=[],request=null;
+const blank=()=>({messages:[],draft:'',file:null,error:''});
+function choose(value){
+ selected=value;
+ if(![...model.options].some(o=>o.value===value))model.add(new Option(value,value),model.options.length-1);
+ model.value=value;$('modelName').textContent=model.selectedOptions[0].textContent;
+}
+choose(selected);
+function settings(custom=false){
+ $('token').type='password';$('show').textContent='Show';$('token').value=key;$('custom').value=selected;
+ dialog.showModal();if(custom)$('custom').select();
+}
+model.onchange=()=>{if(model.value==='custom'){model.value=selected;settings(true)}else choose(model.value)};
+$('connect').onclick=$('settings').onclick=()=>settings();
+$('close').onclick=()=>dialog.close();
+dialog.onclose=()=>{$('token').value='';input.focus()};
+$('show').onclick=()=>{const k=$('token');k.type=k.type==='text'?'password':'text';$('show').textContent=k.type==='text'?'Hide':'Show'};
+$('config').onsubmit=e=>{
+ e.preventDefault();const id=$('custom').value.trim();if(!id||id==='custom'){ $('custom').focus();return }
+ key=$('token').value.trim().replace(/^Bearer\s+/i,'');choose(id);
+ $('connect').innerHTML=icon('key')+(key?'API key set':'Add API key');dialog.close();
+};
+$('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');$('theme').innerHTML=icon(dark?'sun':'moon')+(dark?'Light mode':'Dark mode')};
+function sidebar(open){document.body.classList.toggle('hide',!open);document.body.classList.toggle('drawer',open)}
+$('open').onclick=()=>sidebar(true);
+$('collapse').onclick=$('shade').onclick=()=>sidebar(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open)document.body.classList.remove('drawer')});
+function element(tag,cls='',text=''){const el=document.createElement(tag);el.className=cls;el.textContent=text;return el}
+function list(){
+ const box=$('list'),q=$('search').value.toLowerCase().trim();box.replaceChildren();
+ for(const c of chats){
+  if(q&&!c.messages.some(m=>m.content.toLowerCase().includes(q)))continue;
+  const row=element('div','item'+(active===c?' active':''));
+  const btn=element('button');btn.innerHTML=icon('chat');btn.append(element('span','',c.title));btn.onclick=()=>switchChat(c);
+  const del=element('button','square');del.innerHTML=icon('x');del.title='Delete chat';del.setAttribute('aria-label','Delete '+c.title);
+  del.onclick=()=>{if(!confirm('Delete this chat?'))return;if(request?.chat===c)request.controller.abort();chats=chats.filter(v=>v!==c);if(active===c)switchChat(blank());else list()};
+  row.append(btn,del);box.append(row);
+ }
+ if(!box.childElementCount)box.append(element('p','',q?'No matching chats':'No chats yet'));
+}
+$('find').onclick=()=>{const s=$('search');s.hidden=!s.hidden;s.value='';list();if(!s.hidden)s.focus()};
+$('search').oninput=list;
+function resize(){input.style.height='auto';input.style.height=Math.min(160,input.scrollHeight)+'px'}
+input.oninput=()=>{active.draft=input.value;resize()};
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!request)$('editor').requestSubmit()}};
+for(const b of document.querySelectorAll('#prompts button'))b.onclick=()=>{input.value+=b.dataset.text;input.oninput();input.focus()};
+function attachment(){
+ const f=active.file;$('fileTag').hidden=!f;
+ $('fileTag').textContent=f?f.name+'   ×':'';$('fileTag').title='Remove file';
+}
+$('attach').onclick=()=>$('file').click();
+$('fileTag').onclick=()=>{active.file=null;attachment()};
+$('file').onchange=async()=>{
+ const f=$('file').files[0],c=active;$('file').value='';if(!f)return;
+ try{
+  if(f.size>50000||!/[.](txt|md|csv|json|js|py|html|css|ts|log)$/i.test(f.name))throw Error();
+  c.file={name:f.name,text:await f.text()};c.error='';
+ }catch{c.error='Choose a text or code file up to 50 KB.'}
+ if(c===active){attachment();notice()}
+};
+function notice(){$('notice').textContent=active.error;$('notice').hidden=!active.error}
+function switchChat(c){
+ active=c;input.value=c.draft;document.body.classList.remove('drawer');render();resize();
+}
+$('fresh').onclick=()=>{if(!active.messages.length&&active.draft&&!confirm('Discard your draft?'))return;switchChat(blank());input.focus()};
+function render(){
+ list();notice();attachment();thread.replaceChildren();
+ $('area').classList.toggle('chat',!!active.messages.length);
+ $('title').textContent=active.title||'New chat';
+ for(const m of active.messages){
+  if(m.role==='user'){thread.append(element('div','user',m.label));continue}
+  const speaker=element('div','row speaker');speaker.innerHTML='<span class="logo">'+icon('mark')+'</span>AIPipe Chat';
+  const answer=element('div','answer');format(answer,m.content);
+  const copy=element('button','copy');copy.innerHTML=icon('copy')+'Copy';
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(m.content);copy.textContent='Copied'}catch{copy.textContent='Select text to copy'}};
+  thread.append(speaker,answer,copy);
+ }
+ const busy=request?.chat===active;
+ if(busy)thread.append(element('p','','Thinking…'));
+ $('send').innerHTML=icon(busy?'stop':'send');
+ $('send').setAttribute('aria-label',busy?'Stop response':'Send message');
+ $('send').disabled=!!request&&!busy;
+ input.disabled=$('attach').disabled=busy;
+ resize();$('area').scrollTop=$('area').scrollHeight;
+}
+$('editor').onsubmit=async e=>{
+ e.preventDefault();
+ if(request){if(request.chat===active)request.controller.abort();return}
+ const prompt=input.value.trim(),c=active,file=c.file;
+ if(!prompt&&!file){input.focus();return}
+ if(!key){settings();return}
+ const label=(prompt||'Summarize this file.')+(file?'\n📎 '+file.name:'');
+ c.messages.push({role:'user',label,content:label+(file?'\n\n'+file.text:'')});
+ c.title=c.title||label.slice(0,60);chats=[c,...chats.filter(x=>x!==c)];
+ c.error='';c.draft=input.value='';c.file=null;
+ const controller=new AbortController();request={controller,chat:c};render();
+ try{
+  const res=await fetch('https://aipipe.org/openrouter/v1/chat/completions',{
+   method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+   body:JSON.stringify({model:selected,messages:c.messages.map(({role,content})=>({role,content}))}),signal:controller.signal
+  });
+  const data=await res.json().catch(()=>({}));
+  if(res.status===402||/insufficient credits/i.test(data.error?.message||''))throw Error('Insufficient credits. Check your AI Pipe balance or try Free · Auto. Account limits may still apply.');
+  if([401,403].includes(res.status))throw Error('Check your API key and model access in Settings.');
+  if(res.status===429)throw Error('Request limit reached. Wait a moment and try again.');
+  const answer=data.choices?.[0]?.message?.content;
+  if(!res.ok||typeof answer!=='string'||!answer.trim())throw Error('No reply received. Check the selected model and try again.');
+  c.messages.push({role:'assistant',content:answer});
+ }catch(err){
+  c.messages.pop();c.draft=prompt;c.file=file;
+  if(!c.messages.length){chats=chats.filter(x=>x!==c);c.title=''}
+  c.error=controller.signal.aborted?'Stopped. Your draft is ready to edit.':err instanceof TypeError?'Unable to reach AI Pipe. Check your connection.':err.message;
+  if(c===active)input.value=prompt;
+ }finally{
+  request=null;render();if(c===active&&!dialog.open)input.focus();
+ }
+};
+switchChat(blank());
+</script></body></html>
