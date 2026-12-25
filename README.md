@@ -40,3 +40,9 @@ The chatbot keeps your token and conversation in memory. Reloading or closing th
 - [AI Pipe documentation](https://aipipe.org/)
 - [OpenRouter free model router](https://openrouter.ai/openrouter/free)
 - [OpenRouter credit and rate limits](https://openrouter.ai/docs/api-reference/limits)
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+Copyright © 2026 Divyanshu Yadav.
