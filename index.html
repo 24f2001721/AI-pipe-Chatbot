@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            height: 92dvh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #166534;
+            color: white;
+        }
+
+        .header h2 {
+            font-size: 22px;
+        }
+
+        .header button {
+            background: white;
+            color: #166534;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* API Settings */
+
+        .settings {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .settings input,
+        .settings select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            min-width: 0;
+        }
+
+        .settings input {
+            flex: 1;
+        }
+
+        .settings input:focus {
+            border-color: #16a34a;
+        }
+
+        /* Chat Area */
+
+        .chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            scroll-behavior: smooth;
+        }
+
+        .welcome {
+            text-align: center;
+            margin: auto;
+            color: #333;
+        }
+
+        .welcome h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            color: #777;
+            font-size: 16px;
+        }
+
+        .message {
+            padding: 14px 18px;
+            border-radius: 16px;
+            max-width: 80%;
+            font-size: 16px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .user {
+            background: #166534;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot {
+            background: #f1f5f9;
+            color: #1e293b;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+            align-self: flex-start;
+        }
+
+        /* Input Area */
+
+        .input-area {
+            display: flex;
+            gap: 12px;
+            padding: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .input-area textarea {
+            flex: 1;
+            min-width: 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            outline: none;
+            font-size: 16px;
+            resize: none;
+        }
+
+        .input-area textarea:focus {
+            border-color: #16a34a;
+        }
+
+        .send-btn {
+            background: #166534;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .send-btn:hover {
+            background: #15803d;
+        }
+
+        .send-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            padding-bottom: 15px;
+        }
+
+        /* Loading Animation */
+
+        .loading {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% {
+                opacity: 0.4;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Mobile Responsive */
+
+        @media (max-width: 600px) {
+            .container {
+                height: 100dvh;
+                border-radius: 0;
+            }
+
+            .settings {
+                flex-direction: column;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .welcome h1 {
+                font-size: 25px;
+            }
+
+            .input-area {
+                padding: 12px;
+            }
+
+            .send-btn {
+                padding: 12px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Header -->
+
+        <div class="header">
+            <h2>AI Assistant</h2>
+
+            <button id="newChatBtn" onclick="clearChat()">
+                + New Chat
+            </button>
+        </div>
+
+        <!-- API Key and Model Selection -->
+
+        <div class="settings">
+
+            <input
+                type="password"
+                id="apiKey"
+                placeholder="Enter your AI Pipe API key"
+                autocomplete="off"
+            >
+
+            <select id="model">
+
+                <option value="openrouter/free" selected>
+                    Free AI Model
+                </option>
+            
+                <option value="openai/gpt-4.1-nano">
+                    GPT-4.1 Nano
+                </option>
+            
+                <option value="openai/gpt-4.1-mini">
+                    GPT-4.1 Mini
+                </option>
+            
+                <option value="google/gemini-2.5-flash">
+                    Gemini 2.5 Flash
+                </option>
+            
+            </select>
+
+        </div>
+
+        <!-- Chat Messages -->
+
+        <div class="chat-box" id="chatBox" aria-live="polite">
+
+            <div class="welcome" id="welcome">
+                <h1>How can I help you today?</h1>
+                <p>Ask me anything to get started.</p>
+            </div>
+
+        </div>
+
+        <!-- User Input -->
+
+        <div class="input-area">
+
+            <textarea
+                id="userInput"
+                placeholder="Type your message..."
+                rows="1"
+            ></textarea>
+
+            <button
+                class="send-btn"
+                id="sendBtn"
+                onclick="sendMessage()"
+            >
+                Send
+            </button>
+
+        </div>
+
+        <div class="footer">
+            Powered by AI Pipe · AI can make mistakes.
+        </div>
+
+    </div>
+
+    <script>
+
+        // AI Pipe API endpoint
+
+        const API_URL =
+            "https://aipipe.org/openrouter/v1/chat/completions";
+
+        // Access HTML elements
+
+        const chatBox = document.getElementById("chatBox");
+        const userInput = document.getElementById("userInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const newChatBtn = document.getElementById("newChatBtn");
+        const welcome = document.getElementById("welcome");
+
+        // Store conversation history
+
+        let messages = [
+            {
+                role: "system",
+                content: "You are a helpful AI assistant. Give clear, accurate and easy-to-understand answers."
+            }
+        ];
+
+        // Display messages on screen
+
+        function addMessage(text, sender) {
+
+            const messageDiv = document.createElement("div");
+
+            messageDiv.classList.add("message", sender);
+
+            messageDiv.textContent = text;
+
+            chatBox.appendChild(messageDiv);
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            return messageDiv;
+        }
+
+        // Send message to AI Pipe
+
+        async function sendMessage() {
+
+            const apiKey = document
+                .getElementById("apiKey")
+                .value.trim();
+
+            const model = document
+                .getElementById("model")
+                .value;
+
+            const userMessage = userInput.value.trim();
+
+            // Input validation
+
+            if (!apiKey) {
+                alert("Please enter your AI Pipe API key.");
+                return;
+            }
+
+            if (!userMessage || sendBtn.disabled) {
+                return;
+            }
+
+            welcome.style.display = "none";
+
+            // Display user message
+
+            addMessage(userMessage, "user");
+
+            // Add message to conversation history
+
+            messages.push({
+                role: "user",
+                content: userMessage
+            });
+
+            userInput.value = "";
+
+            sendBtn.disabled = true;
+            newChatBtn.disabled = true;
+
+            // Loading indicator
+
+            const loading = addMessage("Thinking...", "bot");
+
+            loading.classList.add("loading");
+
+            try {
+
+                // API request
+
+                const response = await fetch(API_URL, {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${apiKey}`
+                    },
+
+                    body: JSON.stringify({
+                        model: model,
+                        messages: messages,
+                        temperature: 0.7,
+                        max_tokens: 500
+                    })
+
+                });
+
+                const data = await response.json();
+
+                // Handle API errors
+
+                if (!response.ok || data.error) {
+
+                    throw new Error(
+                        data.error?.message ||
+                        `API request failed (${response.status})`
+                    );
+
+                }
+
+                // Extract AI response
+
+                const botReply =
+                    data.choices?.[0]?.message?.content;
+
+                if (!botReply) {
+                    throw new Error("No response received.");
+                }
+
+                // Display AI response
+
+                addMessage(botReply, "bot");
+
+                // Save AI response in conversation history
+
+                messages.push({
+                    role: "assistant",
+                    content: botReply
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+                addMessage(
+                    "Error: " + error.message,
+                    "error"
+                );
+
+                // Remove failed request from history
+
+                messages.pop();
+
+            } finally {
+
+                loading.remove();
+
+                sendBtn.disabled = false;
+                newChatBtn.disabled = false;
+
+                userInput.focus();
+
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+
+        // Start a new conversation
+
+        function clearChat() {
+
+            messages = [
+                {
+                    role: "system",
+                    content: "You are a helpful AI assistant. Give clear, accurate and easy-to-understand answers."
+                }
+            ];
+
+            chatBox.querySelectorAll(".message").forEach(
+                message => message.remove()
+            );
+
+            welcome.style.display = "block";
+
+            userInput.value = "";
+
+            userInput.focus();
+        }
+
+        // Send message using Enter
+        // Shift + Enter creates a new line
+
+        userInput.addEventListener("keydown", function(event) {
+
+            if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !event.isComposing
+            ) {
+
+                event.preventDefault();
+
+                sendMessage();
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
